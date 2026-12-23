@@ -1,9 +1,7 @@
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local player = Players.LocalPlayer
 
-local attackEvent = ReplicatedStorage:WaitForChild("AutoSwingEvent")
+local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "BrainrotHub"
@@ -17,6 +15,7 @@ frame.BackgroundColor3 = Color3.fromRGB(18,12,28)
 frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
+
 Instance.new("UICorner",frame).CornerRadius = UDim.new(0,12)
 
 local title = Instance.new("TextLabel")
@@ -28,6 +27,15 @@ title.TextSize = 21
 title.Font = Enum.Font.GothamBold
 title.Parent = frame
 
+local autoSwing = false
+local originalSpeed = 16
+local originalJump = 50
+
+local function getHumanoid()
+    local character = player.Character
+    return character and character:FindFirstChildOfClass("Humanoid")
+end
+
 local function makeButton(name,y,callback)
     local button = Instance.new("TextButton")
     button.Size = UDim2.new(1,-25,0,38)
@@ -38,6 +46,7 @@ local function makeButton(name,y,callback)
     button.TextSize = 13
     button.Parent = frame
     button:SetAttribute("HubControl",true)
+
     Instance.new("UICorner",button)
 
     local enabled = false
@@ -47,6 +56,7 @@ local function makeButton(name,y,callback)
         button.BackgroundColor3 = enabled
             and Color3.fromRGB(115,45,170)
             or Color3.fromRGB(45,30,60)
+
         callback(enabled)
     end
 
@@ -58,17 +68,11 @@ local function makeButton(name,y,callback)
     update()
 end
 
-local originalSpeed = 16
-local originalJump = 50
-
-local function getHumanoid()
-    local character = player.Character
-    return character and character:FindFirstChildOfClass("Humanoid")
-end
-
 makeButton("Speed Boost",60,function(on)
     local hum = getHumanoid()
-    if hum then hum.WalkSpeed = on and 32 or originalSpeed end
+    if hum then
+        hum.WalkSpeed = on and 32 or originalSpeed
+    end
 end)
 
 makeButton("Jump Boost",105,function(on)
@@ -94,20 +98,23 @@ end)
 
 makeButton("Anti-Hit",195,function(on)
     print("Anti-Hit:",on)
-    -- Requires server-side knockback protection.
 end)
 
 makeButton("Auto-Swing",240,function(on)
     autoSwing = on
 end)
 
-local autoSwing = false
-
 task.spawn(function()
     while gui.Parent do
         if autoSwing then
-            attackEvent:FireServer()
+            local character = player.Character
+            local tool = character and character:FindFirstChildOfClass("Tool")
+
+            if tool and tool.Name == "Bat" then
+                tool:Activate()
+            end
         end
+
         task.wait(0.6)
     end
 end)
@@ -121,6 +128,7 @@ reset.BackgroundColor3 = Color3.fromRGB(90,40,120)
 reset.Font = Enum.Font.GothamBold
 reset.Parent = frame
 reset:SetAttribute("HubControl",true)
+
 Instance.new("UICorner",reset)
 
 reset.MouseButton1Click:Connect(function()
@@ -141,6 +149,7 @@ close.TextColor3 = Color3.new(1,1,1)
 close.Parent = frame
 
 close.MouseButton1Click:Connect(function()
+    autoSwing = false
     gui:Destroy()
 end)
 
@@ -157,11 +166,13 @@ local minimized = false
 
 min.MouseButton1Click:Connect(function()
     minimized = not minimized
+
     for _,obj in ipairs(frame:GetChildren()) do
         if obj:GetAttribute("HubControl") then
             obj.Visible = not minimized
         end
     end
+
     frame.Size = minimized
         and UDim2.new(0,290,0,45)
         or UDim2.new(0,290,0,390)
