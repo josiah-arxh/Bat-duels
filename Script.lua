@@ -104,6 +104,7 @@ local function toggle(name, y, callback)
     update()
 end
 
+-- SPEED BOOST
 toggle("Speed Boost", 60, function(on)
     local hum = getHumanoid()
     if hum then
@@ -111,6 +112,7 @@ toggle("Speed Boost", 60, function(on)
     end
 end)
 
+-- JUMP BOOST
 toggle("Jump Boost", 105, function(on)
     local hum = getHumanoid()
     if hum then
@@ -119,6 +121,7 @@ toggle("Jump Boost", 105, function(on)
     end
 end)
 
+-- ANTI LAG
 toggle("Anti-Lag", 150, function(on)
     if on then
         for _, obj in ipairs(workspace:GetDescendants()) do
@@ -132,9 +135,18 @@ toggle("Anti-Lag", 150, function(on)
     end
 end)
 
+-- ANTI-HIT
+local antiHitEnabled = false
+
+toggle("Anti-Hit", 195, function(on)
+    antiHitEnabled = on
+    print("Anti-Hit:", on and "ENABLED" or "DISABLED")
+end)
+
+-- RESET MOVEMENT
 local reset = Instance.new("TextButton")
 reset.Size = UDim2.new(1, -25, 0, 38)
-reset.Position = UDim2.new(0, 12, 0, 205)
+reset.Position = UDim2.new(0, 12, 0, 250)
 reset.Text = "RESET MOVEMENT"
 reset.TextColor3 = Color3.new(1,1,1)
 reset.BackgroundColor3 = Color3.fromRGB(90, 40, 120)
