@@ -1,0 +1,154 @@
+
+-- BRAINROT HUB | DELTA EDITION
+-- Purple / Black GUI
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BrainrotHub"
+gui.ResetOnSpawn = false
+gui.Parent = game.CoreGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 290, 0, 350)
+frame.Position = UDim2.new(0.5, -145, 0.5, -175)
+frame.BackgroundColor3 = Color3.fromRGB(18, 12, 28)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -50, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "BRAINROT HUB"
+title.TextColor3 = Color3.fromRGB(190, 100, 255)
+title.TextSize = 21
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 35, 0, 35)
+close.Position = UDim2.new(1, -40, 0, 5)
+close.Text = "X"
+close.TextColor3 = Color3.new(1,1,1)
+close.BackgroundColor3 = Color3.fromRGB(110, 35, 150)
+close.Parent = frame
+Instance.new("UICorner", close)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local minimized = false
+local min = Instance.new("TextButton")
+min.Size = UDim2.new(0, 35, 0, 35)
+min.Position = UDim2.new(1, -80, 0, 5)
+min.Text = "-"
+min.TextSize = 22
+min.TextColor3 = Color3.new(1,1,1)
+min.BackgroundColor3 = Color3.fromRGB(75, 35, 110)
+min.Parent = frame
+Instance.new("UICorner", min)
+
+min.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    for _, obj in ipairs(frame:GetChildren()) do
+        if obj:GetAttribute("HubControl") then
+            obj.Visible = not minimized
+        end
+    end
+    frame.Size = minimized and
+        UDim2.new(0,290,0,45) or
+        UDim2.new(0,290,0,350)
+end)
+
+local function getHumanoid()
+    local char = player.Character
+    return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local originalSpeed = 16
+local originalJump = 50
+
+local function toggle(name, y, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -25, 0, 38)
+    button.Position = UDim2.new(0, 12, 0, y)
+    button.BackgroundColor3 = Color3.fromRGB(45, 30, 60)
+    button.TextColor3 = Color3.new(1,1,1)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 13
+    button.Parent = frame
+    button:SetAttribute("HubControl", true)
+
+    local enabled = false
+
+    local function update()
+        button.Text = name .. (enabled and "  [ON]" or "  [OFF]")
+        button.BackgroundColor3 = enabled
+            and Color3.fromRGB(115, 45, 170)
+            or Color3.fromRGB(45, 30, 60)
+        callback(enabled)
+    end
+
+    button.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        update()
+    end)
+
+    update()
+end
+
+toggle("Speed Boost", 60, function(on)
+    local hum = getHumanoid()
+    if hum then
+        hum.WalkSpeed = on and 32 or originalSpeed
+    end
+end)
+
+toggle("Jump Boost", 105, function(on)
+    local hum = getHumanoid()
+    if hum then
+        hum.UseJumpPower = true
+        hum.JumpPower = on and 85 or originalJump
+    end
+end)
+
+toggle("Anti-Lag", 150, function(on)
+    if on then
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            if obj:IsA("ParticleEmitter")
+            or obj:IsA("Trail")
+            or obj:IsA("Smoke")
+            or obj:IsA("Fire") then
+                obj.Enabled = false
+            end
+        end
+    end
+end)
+
+local reset = Instance.new("TextButton")
+reset.Size = UDim2.new(1, -25, 0, 38)
+reset.Position = UDim2.new(0, 12, 0, 205)
+reset.Text = "RESET MOVEMENT"
+reset.TextColor3 = Color3.new(1,1,1)
+reset.BackgroundColor3 = Color3.fromRGB(90, 40, 120)
+reset.Font = Enum.Font.GothamBold
+reset.Parent = frame
+reset:SetAttribute("HubControl", true)
+Instance.new("UICorner", reset)
+
+reset.MouseButton1Click:Connect(function()
+    local hum = getHumanoid()
+    if hum then
+        hum.WalkSpeed = originalSpeed
+        hum.JumpPower = originalJump
+    end
+end)
+
+print("Brainrot Hub loaded!")
