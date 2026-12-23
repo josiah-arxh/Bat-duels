@@ -179,3 +179,31 @@ min.MouseButton1Click:Connect(function()
 end)
 
 print("Brainrot Hub loaded!")
+makeButton("Hitbox Visualizer",330,function(on)
+    for _,target in ipairs(Players:GetPlayers()) do
+        if target ~= player then
+            local character = target.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+
+            if root then
+                local box = root:FindFirstChild("HitboxVisual")
+
+                if on then
+                    if not box then
+                        box = Instance.new("BoxHandleAdornment")
+                        box.Name = "HitboxVisual"
+                        box.Adornee = root
+                        box.Size = Vector3.new(4,6,4)
+                        box.Color3 = Color3.fromRGB(190,80,255)
+                        box.Transparency = 0.65
+                        box.AlwaysOnTop = true
+                        box.ZIndex = 5
+                        box.Parent = root
+                    end
+                elseif box then
+                    box:Destroy()
+                end
+            end
+        end
+    end
+end)
