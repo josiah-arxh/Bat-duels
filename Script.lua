@@ -3,7 +3,7 @@
 -- Purple / Black GUI
 
 local Players = game:GetService("Players")
-local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -12,15 +12,14 @@ gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 290, 0, 350)
-frame.Position = UDim2.new(0.5, -145, 0.5, -175)
+frame.Size = UDim2.new(0, 290, 0, 360)
+frame.Position = UDim2.new(0.5, -145, 0.5, -180)
 frame.BackgroundColor3 = Color3.fromRGB(18, 12, 28)
 frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
 
-local corner = Instance.new("UICorner", frame)
-corner.CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
 
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -50, 0, 45)
@@ -57,19 +56,25 @@ Instance.new("UICorner", min)
 
 min.MouseButton1Click:Connect(function()
     minimized = not minimized
+
     for _, obj in ipairs(frame:GetChildren()) do
         if obj:GetAttribute("HubControl") then
             obj.Visible = not minimized
         end
     end
-    frame.Size = minimized and
-        UDim2.new(0,290,0,45) or
-        UDim2.new(0,290,0,350)
+
+    frame.Size = minimized
+        and UDim2.new(0,290,0,45)
+        or UDim2.new(0,290,0,360)
 end)
 
 local function getHumanoid()
     local char = player.Character
     return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function getRoot(character)
+    return character and character:FindFirstChild("HumanoidRootPart")
 end
 
 local originalSpeed = 16
@@ -135,18 +140,72 @@ toggle("Anti-Lag", 150, function(on)
     end
 end)
 
--- ANTI-HIT
-local antiHitEnabled = false
-
+-- ANTI-HIT TOGGLE
 toggle("Anti-Hit", 195, function(on)
-    antiHitEnabled = on
-    print("Anti-Hit:", on and "ENABLED" or "DISABLED")
+    print("Anti-Hit toggle:", on)
+    -- Actual knockback protection requires game-server support.
+end)
+
+-- AUTO-HIT TARGET DETECTION
+local autoHitEnabled = false
+local targetStatus = Instance.new("TextLabel")
+targetStatus.Size = UDim2.new(1, -25, 0, 25)
+targetStatus.Position = UDim2.new(0, 12, 0, 282)
+targetStatus.BackgroundTransparency = 1
+targetStatus.Text = "Target: None"
+targetStatus.TextColor3 = Color3.fromRGB(210, 170, 255)
+targetStatus.Font = Enum.Font.Gotham
+targetStatus.TextSize = 12
+targetStatus.Parent = frame
+targetStatus:SetAttribute("HubControl", true)
+
+toggle("Auto-Hit Target Scan", 240, function(on)
+    autoHitEnabled = on
+    if not on then
+        targetStatus.Text = "Target: None"
+    end
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        if autoHitEnabled then
+            local myRoot = getRoot(player.Character)
+            local closestPlayer = nil
+            local closestDistance = 18
+
+            if myRoot then
+                for _, otherPlayer in ipairs(Players:GetPlayers()) do
+                    if otherPlayer ~= player then
+                        local otherHum = otherPlayer.Character
+                            and otherPlayer.Character:FindFirstChildOfClass("Humanoid")
+                        local otherRoot = getRoot(otherPlayer.Character)
+
+                        if otherHum and otherHum.Health > 0 and otherRoot then
+                            local distance =
+                                (myRoot.Position - otherRoot.Position).Magnitude
+
+                            if distance < closestDistance then
+                                closestDistance = distance
+                                closestPlayer = otherPlayer
+                            end
+                        end
+                    end
+                end
+            end
+
+            targetStatus.Text = closestPlayer
+                and "Target: " .. closestPlayer.Name
+                or "Target: None"
+        end
+
+        task.wait(0.2)
+    end
 end)
 
 -- RESET MOVEMENT
 local reset = Instance.new("TextButton")
 reset.Size = UDim2.new(1, -25, 0, 38)
-reset.Position = UDim2.new(0, 12, 0, 250)
+reset.Position = UDim2.new(0, 12, 0, 310)
 reset.Text = "RESET MOVEMENT"
 reset.TextColor3 = Color3.new(1,1,1)
 reset.BackgroundColor3 = Color3.fromRGB(90, 40, 120)
@@ -159,6 +218,7 @@ reset.MouseButton1Click:Connect(function()
     local hum = getHumanoid()
     if hum then
         hum.WalkSpeed = originalSpeed
+        hum.UseJumpPower = true
         hum.JumpPower = originalJump
     end
 end)
